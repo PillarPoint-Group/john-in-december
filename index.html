@@ -144,8 +144,6 @@ footer p{max-width:720px;margin:0 auto 6px}
   <div class="wrap hero">
     <div class="hd">
       <div><h1>John in December</h1><p class="sub">One chapter a day, 1 to 25 December</p></div>
-      <button class="who" id="whoBtn" aria-expanded="false"></button>
-      <div class="panel" id="panel" hidden></div>
     </div>
     <div class="g-today"><div class="today" id="today" aria-live="polite"></div></div>
     <div class="g-cal">
@@ -226,7 +224,7 @@ const live = k => S.people[k] && !(S.people[k].gone && S.people[k].gone.v);
 const readers = () => Object.keys(S.people).filter(live).sort((a, b) => (S.people[a].nm.t || '').localeCompare(S.people[b].nm.t || ''));
 const P = () => live(S.cur) ? S.people[S.cur] : null;
 const nameOf = k => (S.people[k] && S.people[k].nm && S.people[k].nm.t) || 'Reader';
-if (!P()) { const rs = readers(); S.cur = rs.length === 1 ? rs[0] : ''; }
+if (!P()) { const rs = readers(); S.cur = rs[0] || ''; }
 
 const dayIndex = () => { const n = new Date(); return Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - START) / 864e5) + 1; };
 let today = dayIndex();
@@ -296,25 +294,7 @@ function askName() {
   const i = $('setupName'); if (i) i.focus();
 }
 
-/* ---------- header and reader panel ---------- */
-function renderHead() {
-  const b = $('whoBtn');
-  b.innerHTML = P() ? 'Reading as <b>' + esc(nameOf(S.cur)) + '</b> ▾' : 'Choose reader ▾';
-  b.setAttribute('aria-expanded', panel ? 'true' : 'false');
-  const pn = $('panel');
-  pn.hidden = !panel;
-  if (!panel) return;
-  const rs = readers();
-  let h = '<p><b>Readers on this phone.</b> Each of the four of you normally uses your own phone; add more names here only if you share one.</p>';
-  if (rs.length) h += '<div class="chips">' + rs.map(k => '<button class="chip' + (k === S.cur ? ' me' : '') + '" data-who="' + esc(k) + '" aria-pressed="' + (k === S.cur) + '">' + esc(nameOf(k)) + ' · ' + countOf(S.people[k]) + '/21</button>').join('') + '</div>';
-  h += '<form class="row" id="addForm"><input class="inp" id="newName" maxlength="30" placeholder="Add a reader’s name" autocomplete="off"><button class="btn plum">Add reader</button></form>';
-  if (P()) {
-    h += confirmRemove
-      ? '<div class="row"><span>Remove ' + esc(nameOf(S.cur)) + ' and all their ticks and thoughts from this phone?</span><button class="btn plum sm" data-rm="yes">Remove</button><button class="btn ghost sm" data-rm="no">Keep</button></div>'
-      : '<div class="row"><button class="btn ghost sm" data-rm="ask">Remove ' + esc(nameOf(S.cur)) + '</button></div>';
-  }
-  pn.innerHTML = h;
-}
+function renderHead() {}
 
 /* ---------- today card and calendar ---------- */
 function renderTop() {
@@ -395,10 +375,9 @@ function cross(pp, w, animate) {
   return s + '</svg>';
 }
 function renderTotem() {
-  const pp = P(), others = readers().filter(k => k !== S.cur), n = countOf(pp);
+  const pp = P(), n = countOf(pp);
   const line = n === 21 && readOf(pp, 25) ? 'All 21 chapters and Christmas Day' : n + ' of 21 chapters · the star fills on Christmas Day';
-  let h = '<div class="totem"><p class="th"><b>' + (pp ? esc(nameOf(S.cur)) + '’s cross' : 'Your cross') + '</b><span>' + line + '</span></p><div class="poles"><figure>' + cross(pp, 170, !reduce) + '</figure>';
-  if (others.length) h += '<div class="tray">' + others.slice(0, 5).map(k => '<figure>' + cross(S.people[k], 64, false) + '<figcaption>' + esc(nameOf(k)) + '<br>' + countOf(S.people[k]) + '/21</figcaption></figure>').join('') + '</div>';
+  let h = '<div class="totem"><p class="th"><b>Your cross</b><span>' + line + '</span></p><div class="poles"><figure>' + cross(pp, 170, !reduce) + '</figure>';
   $('totem').innerHTML = h + '</div></div>';
 }
 
@@ -523,7 +502,7 @@ document.addEventListener('click', e => {
   else if (b.id === 'whoBtn') { panel = !panel; confirmRemove = false; renderHead(); if (panel) { const i = $('newName'); if (i && !P()) i.focus(); } }
   else if (b.dataset.copy) {
     const p = plan(+b.dataset.copy), qs = chapterQs(p), note = P() && P().notes[p.day] ? (P().notes[p.day].t || '').trim() : '';
-    const txt = title(p) + ' – questions for discussion (' + nameOf(S.cur) + ')\n\n' + qs.map(x => 'v' + x.v + ': ' + x.t).join('\n') + (note ? '\nWhole chapter: ' + note : '');
+    const txt = title(p) + ' – questions for discussion\n\n' + qs.map(x => 'v' + x.v + ': ' + x.t).join('\n') + (note ? '\nWhole chapter: ' + note : '');
     const out = $('copied');
     try { navigator.clipboard.writeText(txt).then(() => { out.textContent = 'Copied'; }, () => { out.textContent = 'Copy isn’t allowed here. Select the list and copy it instead.'; }); }
     catch (err) { out.textContent = 'Copy isn’t allowed here. Select the list and copy it instead.'; }
@@ -549,6 +528,7 @@ function tick() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 const clock = setInterval(tick, 60000);
 
+if (!P()) addReader('Me');
 renderAll();
 
 try { DATA = JSON.parse(document.getElementById('john-data').textContent); buildVerses(); renderReading(); }
