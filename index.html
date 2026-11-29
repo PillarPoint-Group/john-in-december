@@ -131,6 +131,7 @@ label{display:block;font-weight:700;margin:20px 0 6px}
 .qlist li{padding:10px 0;border-top:1px solid var(--line);white-space:pre-wrap}
 .qlist b{color:var(--plum);margin-right:6px}
 .qlist .ch{display:block;font-weight:700;color:var(--plum);white-space:normal}
+.qlist .chip.lc{border-color:var(--plum);color:var(--plum);background:var(--bg);white-space:normal}
 .lchips .chip{border-color:var(--rose);color:var(--ink);background:var(--bg)}
 .err{color:var(--rose)}
 footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
@@ -144,6 +145,7 @@ footer p{max-width:720px;margin:0 auto 6px}
   <div class="wrap hero">
     <div class="hd">
       <div><h1>John in December</h1><p class="sub">One chapter a day, 1 to 25 December</p></div>
+      <button class="who" id="notesBtn">My notes</button>
     </div>
     <div class="g-today"><div class="today" id="today" aria-live="polite"></div></div>
     <div class="g-cal">
@@ -229,7 +231,7 @@ if (!P()) { const rs = readers(); S.cur = rs[0] || ''; }
 const dayIndex = () => { const n = new Date(); return Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - START) / 864e5) + 1; };
 let today = dayIndex();
 let sel = Math.min(25, Math.max(1, today));
-let DATA = null, VERSES = null, dataErr = false, editing = null, panel = false, confirmRemove = false;
+let DATA = null, VERSES = null, dataErr = false, editing = null, panel = false, confirmRemove = false, notesView = false, justSaved = null, saveOk = true;
 
 const dateOf = d => new Date(Y, 11, d);
 const longDate = d => dateOf(d).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -259,7 +261,7 @@ function pushRemote() {
     writing = writing.then(() => remote.set(body)).then(() => { remoteOK = true; setStatus(); }).catch(e => { if (e && e.code !== 'unavailable') remote = null; remoteOK = false; setStatus(); });
   }, 800);
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} pushRemote(); }
+function save() { let ok = true; try { localStorage.setItem(KEY, JSON.stringify(S)); ok = localStorage.getItem(KEY) !== null; } catch (e) { ok = false; } pushRemote(); return ok; }
 
 function addReader(raw) {
   const name = String(raw || '').trim().replace(/\s+/g, ' ').slice(0, 30);
@@ -284,7 +286,7 @@ function toggleRead(d) {
   save(); renderTop(); renderReading();
 }
 function go(d, scroll) {
-  sel = Math.min(25, Math.max(1, d)); editing = null;
+  sel = Math.min(25, Math.max(1, d)); editing = null; notesView = false;
   renderTop(); renderReading();
   if (scroll) $('reading').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
 }
@@ -294,7 +296,20 @@ function askName() {
   const i = $('setupName'); if (i) i.focus();
 }
 
-function renderHead() {}
+const noteCount = () => { const pp = P(); if (!pp) return 0; return Object.keys(pp.q).filter(k => pp.q[k].t && pp.q[k].t.trim()).length + Object.keys(pp.notes).filter(k => pp.notes[k].t && pp.notes[k].t.trim()).length; };
+function renderHead() { const n = noteCount(); $('notesBtn').textContent = n ? 'My notes \u00b7 ' + n : 'My notes'; }
+function noteGroups() {
+  const pp = P(); if (!pp) return [];
+  return PLAN.filter(x => !x.spare).map(x => ({ x, qs: x.xmas ? [] : chapterQs(x), note: pp.notes[x.day] && pp.notes[x.day].t ? pp.notes[x.day].t.trim() : '' })).filter(g => g.qs.length || g.note);
+}
+function notesHTML(withOpen) {
+  const groups = noteGroups();
+  if (!groups.length) return '<p class="saved">No notes yet. Tap the bubble beside any verse, type your question and tap Save.</p>';
+  return '<ul class="qlist">' + groups.map(g => '<li><span class="ch">' + esc(title(g.x)) + ' \u00b7 ' + esc(shortDate(g.x.day)) + '</span>' + g.qs.map(q => '<b>v' + q.v + '</b>' + esc(q.t)).join('\n') + (g.note ? (g.qs.length ? '\n' : '') + '<b>Whole chapter</b>' + esc(g.note) : '') + (withOpen ? '<div class="chips"><button class="chip lc" data-go="' + g.x.day + '">Open ' + esc(title(g.x)) + '</button></div>' : '') + '</li>').join('') + '</ul>';
+}
+function notesText() {
+  return noteGroups().map(g => title(g.x) + '\n' + g.qs.map(q => 'v' + q.v + ': ' + q.t).join('\n') + (g.note ? (g.qs.length ? '\n' : '') + 'Whole chapter: ' + g.note : '')).join('\n\n');
+}
 
 /* ---------- today card and calendar ---------- */
 function renderTop() {
@@ -400,8 +415,8 @@ function vblock(ch, v, html) {
     '<button class="qb' + (q ? ' on' : '') + '" data-q="' + k + '" aria-label="' + (q ? 'Edit your thought' : 'Add a question or thought') + ' on verse ' + v + '">' + BUBBLE + '</button></div>';
   if (editing === k) {
     const raw = P() && P().q[k] ? P().q[k].t : '';
-    s += '<div class="qedit"><textarea id="qta" data-k="' + k + '" placeholder="A question or thought for discussion on verse ' + v + '…">' + esc(raw) + '</textarea><div class="row"><button class="btn plum sm" data-qdone="' + k + '">Done</button><span class="saved" id="qSaved"></span></div></div>';
-  } else if (q) s += '<button class="qcard" data-q="' + k + '"><span class="ql">Verse ' + v + '</span>' + esc(q) + '</button>';
+    s += '<div class="qedit"><textarea id="qta" data-k="' + k + '" placeholder="A question or thought for discussion on verse ' + v + '…">' + esc(raw) + '</textarea><div class="row"><button class="btn plum sm" data-qdone="' + k + '">Save</button><span class="saved" id="qSaved"></span></div></div>';
+  } else if (q) s += '<button class="qcard" data-q="' + k + '"><span class="ql">Verse ' + v + (justSaved === k ? (saveOk ? ' \u00b7 Saved on this phone \u2713' : ' \u00b7 Not saved: this browser is blocking storage') : '') + '</span>' + esc(q) + '</button>';
   return s + '</div>';
 }
 function chapterQs(p) {
@@ -422,7 +437,16 @@ function textHTML(p) {
 }
 function renderReading() {
   const p = plan(sel);
-  $('navDay').textContent = 'Day ' + sel + ' · ' + shortDate(sel);
+  $('prev').style.visibility = $('next').style.visibility = notesView ? 'hidden' : '';
+  if (notesView) {
+    $('navDay').textContent = 'All your saved notes';
+    $('rTitle').textContent = 'My notes';
+    $('rSum').textContent = 'Every question and thought you\u2019ve saved, chapter by chapter. Bring these up when you meet.';
+    const back = Math.min(25, Math.max(1, today));
+    $('rBody').innerHTML = notesHTML(true) + '<div class="row" style="margin-top:8px">' + (noteGroups().length ? '<button class="btn plum sm" data-copyall="1">Copy all my notes</button>' : '') + '<button class="btn ghost sm" data-go="' + back + '" style="color:var(--ink);border-color:var(--line)">Back to ' + esc(title(plan(back))) + '</button><span class="saved" id="copied"></span></div>';
+    return;
+  }
+  $('navDay').textContent = 'Day ' + sel + ' \u00b7 ' + shortDate(sel);
   $('prev').disabled = sel <= 1;
   $('next').disabled = sel >= 25;
   $('rTitle').textContent = title(p);
@@ -434,18 +458,17 @@ function renderReading() {
     else if (sel > today) h += '<p>A spare day. On the day it lists any chapters you still need to catch up on.</p>';
     else if (m.length) h += '<p>Chapters still to read:</p><div class="chips lchips">' + m.map(x => '<button class="chip" data-go="' + x.day + '">John ' + x.ch + ' · ' + esc(shortDate(x.day)) + '</button>').join('') + '</div>';
     else h += '<p>All caught up. Re-read a chapter that stood out, or look back over your questions.</p>';
-    const groups = PLAN.filter(x => !x.spare).map(x => ({ x, qs: chapterQs(x), note: P() && P().notes[x.day] && P().notes[x.day].t ? P().notes[x.day].t.trim() : '' })).filter(g => g.qs.length || g.note);
-    h += '<div class="disc"><h3>Your questions so far</h3>' + (groups.length ? '<ul class="qlist">' + groups.map(g => '<li><span class="ch">' + esc(title(g.x)) + '</span>' + g.qs.map(q => '<b>v' + q.v + '</b>' + esc(q.t)).join('\n') + (g.note ? (g.qs.length ? '\n' : '') + '<b>Whole chapter</b>' + esc(g.note) : '') + '</li>').join('') + '</ul>' : '<p class="saved">None yet. Add them beside any verse.</p>') + '</div>';
+    h += '<div class="disc"><h3>Your notes so far</h3>' + notesHTML(true) + '</div>';
     $('rBody').innerHTML = h;
     return;
   }
   h += '<div class="tools"><div class="sz row"><button data-fs="-1" aria-label="Smaller text">A−</button><button data-fs="1" aria-label="Larger text">A+</button></div>' +
     '<div>Other versions:' + VERSIONS.map(v => '<a href="' + gwLink(p, v) + '" target="_blank" rel="noopener">' + v + '</a>').join('') + '</div></div>';
-  h += '<p class="hint">Tap ' + BUBBLE + ' beside a verse to add a question or thought for discussion.</p>';
+  h += '<p class="hint">Tap ' + BUBBLE + ' beside a verse to add a question or thought, then tap Save. Find them all later under My notes.</p>';
   h += textHTML(p);
   const r = isRead(sel);
   h += '<div class="finish"><button class="btn ' + (r ? 'done' : 'plum') + '" data-tog="' + sel + '">' + (r ? 'Read ✓ · tap to undo' : 'Mark ' + esc(title(p)) + ' as read') + '</button>' +
-    '<label for="note">Thoughts on the whole chapter</label><textarea id="note" placeholder="Anything that stood out across the chapter…"></textarea><div class="saved" id="noteSaved"></div>' +
+    '<label for="note">Thoughts on the whole chapter</label><textarea id="note" placeholder="Anything that stood out across the chapter\u2026"></textarea><div class="row" style="margin-top:8px"><button class="btn plum sm" data-savenote="1">Save</button><span class="saved" id="noteSaved"></span></div>' +
     '<div class="disc" id="disc">' + discHTML(p) + '</div></div>';
   $('rBody').innerHTML = h;
   $('note').value = (P() && P().notes[sel] && P().notes[sel].t) || '';
@@ -470,14 +493,14 @@ document.addEventListener('input', e => {
   const pp = P(); if (!pp) return;
   if (e.target.id === 'note') {
     pp.notes[sel] = { t: e.target.value, at: now() };
-    $('noteSaved').textContent = 'Saving…';
+    $('noteSaved').textContent = 'Tap Save when done';
     clearTimeout(nTimer);
-    nTimer = setTimeout(() => { save(); const el = $('noteSaved'); if (el) el.textContent = 'Saved'; const d = $('disc'); if (d) d.innerHTML = discHTML(plan(sel)); }, 600);
+    nTimer = setTimeout(() => { save(); renderHead(); const d = $('disc'); if (d) d.innerHTML = discHTML(plan(sel)); }, 600);
   } else if (e.target.id === 'qta') {
     pp.q[e.target.dataset.k] = { t: e.target.value, at: now() };
-    const s = $('qSaved'); if (s) s.textContent = 'Saving…';
+    const s = $('qSaved'); if (s) s.textContent = 'Tap Save when done';
     clearTimeout(qTimer);
-    qTimer = setTimeout(() => { save(); const el = $('qSaved'); if (el) el.textContent = 'Saved'; }, 600);
+    qTimer = setTimeout(() => { save(); renderHead(); }, 600);
   }
 });
 document.addEventListener('submit', e => {
@@ -491,7 +514,26 @@ document.addEventListener('click', e => {
   if (b.dataset.go) go(+b.dataset.go, true);
   else if (b.dataset.tog) toggleRead(+b.dataset.tog);
   else if (b.dataset.q) openThought(b.dataset.q);
-  else if (b.dataset.qdone) { clearTimeout(qTimer); save(); editing = null; refreshVerse(b.dataset.qdone); }
+  else if (b.dataset.qdone) {
+    const k = b.dataset.qdone, ta = $('qta');
+    if (P() && ta) P().q[k] = { t: ta.value, at: now() };
+    clearTimeout(qTimer); saveOk = save(); editing = null; justSaved = k;
+    refreshVerse(k); renderHead();
+    setTimeout(() => { if (justSaved === k) { justSaved = null; if (editing !== k) refreshVerse(k); } }, 3000);
+  }
+  else if (b.dataset.savenote) {
+    const ta = $('note');
+    if (P() && ta) P().notes[sel] = { t: ta.value, at: now() };
+    clearTimeout(nTimer); const ok = save(); renderHead();
+    $('noteSaved').textContent = ok ? 'Saved on this phone \u2713' : 'Not saved: this browser is blocking storage';
+    const d = $('disc'); if (d) d.innerHTML = discHTML(plan(sel));
+  }
+  else if (b.id === 'notesBtn') { clearTimeout(nTimer); clearTimeout(qTimer); save(); editing = null; notesView = true; renderReading(); $('reading').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); }
+  else if (b.dataset.copyall) {
+    const out = $('copied'), txt = 'John in December \u2013 my notes\n\n' + notesText();
+    try { navigator.clipboard.writeText(txt).then(() => { out.textContent = 'Copied'; }, () => { out.textContent = 'Copy isn\u2019t allowed here. Select the notes and copy them instead.'; }); }
+    catch (err) { out.textContent = 'Copy isn\u2019t allowed here. Select the notes and copy them instead.'; }
+  }
   else if (b.dataset.who) { S.cur = b.dataset.who; editing = null; panel = false; confirmRemove = false; save(); renderAll(); }
   else if (b.dataset.rm) {
     if (b.dataset.rm === 'ask') confirmRemove = true;
@@ -523,9 +565,10 @@ function tick() {
   const followed = sel === Math.min(25, Math.max(1, today));
   today = n;
   if (followed) sel = Math.min(25, Math.max(1, today));
-  if (!editing) renderAll(); else { renderHead(); renderTop(); }
+  if (!editing && !notesView) renderAll(); else { renderHead(); renderTop(); }
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(nTimer); clearTimeout(qTimer); save(); } else tick(); });
+window.addEventListener('pagehide', () => { save(); });
 const clock = setInterval(tick, 60000);
 
 if (!P()) addReader('Me');
