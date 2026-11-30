@@ -122,6 +122,20 @@ h3{font:600 26px/1.2 'Cormorant Garamond',Georgia,serif;margin:0 0 4px}
 .hint{font-size:15px;color:var(--muted);margin:0 0 18px}
 .hint svg{width:18px;height:18px;vertical-align:-4px;color:var(--plum)}
 .vrow{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:4px;align-items:start}
+.vbtns{display:flex;flex-direction:column}
+.hb{position:relative}
+.hb .dot{position:absolute;bottom:7px;right:7px;width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 2px var(--bg)}
+.mk{border-radius:4px;padding:.06em .14em;margin:0 -.14em;-webkit-box-decoration-break:clone;box-decoration-break:clone;color:var(--ink)}
+.c-gold{background:light-dark(#f1da8e,#6d5722)}
+.c-lilac{background:light-dark(#ddcff1,#4d3f69)}
+.c-sage{background:light-dark(#cfe1c2,#3c5437)}
+.c-rose{background:light-dark(#f3cad4,#6b3b49)}
+.c-sky{background:light-dark(#c7e1eb,#2f5562)}
+.pal{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:2px 48px 12px 0;padding:10px 12px;background:var(--soft);border:1px solid var(--line);border-radius:14px}
+.pal span{font-size:14px;color:var(--muted);flex-basis:100%}
+.sw2{width:44px;height:44px;border-radius:50%;border:3px solid transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 18%,transparent)}
+.sw2.on{border-color:var(--ink)}
+.qlist .mk{white-space:normal}
 .vt{font:400 var(--fs,19px)/1.7 Literata,Georgia,serif;margin:0;padding:5px 0}
 .v{font:700 .6em/1 Figtree,sans-serif;color:var(--plum);vertical-align:.5em;margin-right:.2em}
 .qb{width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:color-mix(in srgb,var(--plum) 42%,transparent);display:grid;place-items:center}
@@ -243,7 +257,7 @@ if (!P()) { const rs = readers(); S.cur = rs[0] || ''; }
 const dayIndex = () => { const n = new Date(); return Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - START) / 864e5) + 1; };
 let today = dayIndex();
 let sel = Math.min(25, Math.max(1, today));
-let DATA = null, VERSES = null, dataErr = false, editing = null, panel = false, confirmRemove = false, notesView = false, justSaved = null, saveOk = true;
+let DATA = null, VERSES = null, dataErr = false, editing = null, panel = false, confirmRemove = false, notesView = false, justSaved = null, saveOk = true, palette = null;
 
 const dateOf = d => new Date(Y, 11, d);
 const longDate = d => dateOf(d).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -256,10 +270,13 @@ const isRead = d => readOf(P(), d);
 const countOf = pp => PLAN.filter(p => p.day <= 21 && readOf(pp, p.day)).length;
 const missed = () => { const due = today > 21 ? 21 : today - 1; return P() ? PLAN.filter(p => p.day <= due && !isRead(p.day)) : []; };
 const gwLink = (p, v) => 'https://www.biblegateway.com/passage/?search=' + encodeURIComponent(p.xmas ? 'John 1:1-14' : 'John ' + p.ch) + '&version=' + v;
+const HL = [{ id: 'gold', name: 'Gold' }, { id: 'lilac', name: 'Lilac' }, { id: 'sage', name: 'Green' }, { id: 'rose', name: 'Rose' }, { id: 'sky', name: 'Blue' }];
+const hlOf = k => { const pp = P(); const e = pp && pp.hl && pp.hl[k]; return e && HL.some(c => c.id === e.c) ? e.c : ''; };
 const qOf = k => { const pp = P(); return pp && pp.q[k] && pp.q[k].t && pp.q[k].t.trim() ? pp.q[k].t : ''; };
 
 const CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const STAR = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l1.9 4.4 4.8.4-3.6 3.2 1.1 4.7L8 11.2 3.8 13.7l1.1-4.7L1.3 5.8l4.8-.4z" fill="currentColor"/></svg>';
+const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.6 4.2l5.2 5.2-8.3 8.3H6.3v-5.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12.3 6.5l5.2 5.2" stroke="currentColor" stroke-width="1.8"/><path d="M4 21h10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 const BUBBLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 6.5v6M9 9.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
 /* ---------- saving: this phone, plus the reader's Claude account when signed in ---------- */
@@ -283,7 +300,7 @@ function addReader(raw) {
   while (live(k)) k = base + '-' + i++;
   const t = now();
   if (S.people[k]) { S.people[k].gone = { v: false, at: t }; S.people[k].nm = { t: name, at: t }; }
-  else S.people[k] = { nm: { t: name, at: t }, gone: { v: false, at: t }, read: {}, notes: {}, q: {} };
+  else S.people[k] = { nm: { t: name, at: t }, gone: { v: false, at: t }, read: {}, notes: {}, q: {}, hl: {} };
   if (S.legacy) {
     for (const d in S.legacy.read) if (S.legacy.read[d] && S.legacy.read[d].v) S.people[k].read[d] = { v: true, at: t };
     for (const d in S.legacy.notes) if (S.legacy.notes[d] && S.legacy.notes[d].t) S.people[k].notes[d] = { t: String(S.legacy.notes[d].t), at: t };
@@ -298,7 +315,7 @@ function toggleRead(d) {
   save(); renderTop(); renderReading();
 }
 function go(d, scroll) {
-  sel = Math.min(25, Math.max(1, d)); editing = null; notesView = false;
+  sel = Math.min(25, Math.max(1, d)); editing = null; palette = null; notesView = false;
   renderTop(); renderReading();
   if (scroll) $('reading').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
 }
@@ -308,19 +325,19 @@ function askName() {
   const i = $('setupName'); if (i) i.focus();
 }
 
-const noteCount = () => { const pp = P(); if (!pp) return 0; return Object.keys(pp.q).filter(k => pp.q[k].t && pp.q[k].t.trim()).length + Object.keys(pp.notes).filter(k => pp.notes[k].t && pp.notes[k].t.trim()).length; };
+const noteCount = () => { const pp = P(); if (!pp) return 0; return Object.keys(pp.hl || {}).filter(k => hlOf(k)).length + Object.keys(pp.q).filter(k => pp.q[k].t && pp.q[k].t.trim()).length + Object.keys(pp.notes).filter(k => pp.notes[k].t && pp.notes[k].t.trim()).length; };
 function renderHead() { const n = noteCount(); $('notesBtn').textContent = n ? 'My notes \u00b7 ' + n : 'My notes'; }
 function noteGroups() {
   const pp = P(); if (!pp) return [];
-  return PLAN.filter(x => !x.spare).map(x => ({ x, qs: x.xmas ? [] : chapterQs(x), note: pp.notes[x.day] && pp.notes[x.day].t ? pp.notes[x.day].t.trim() : '' })).filter(g => g.qs.length || g.note);
+  return PLAN.filter(x => !x.spare).map(x => ({ x, qs: x.xmas ? [] : chapterQs(x), hls: x.xmas ? [] : chapterHls(x), note: pp.notes[x.day] && pp.notes[x.day].t ? pp.notes[x.day].t.trim() : '' })).filter(g => g.qs.length || g.note || g.hls.length);
 }
 function notesHTML(withOpen) {
   const groups = noteGroups();
-  if (!groups.length) return '<p class="saved">No notes yet. Tap the bubble beside any verse, type your question and tap Save.</p>';
-  return '<ul class="qlist">' + groups.map(g => '<li><span class="ch">' + esc(title(g.x)) + ' \u00b7 ' + esc(shortDate(g.x.day)) + '</span>' + g.qs.map(q => '<b>v' + q.v + '</b>' + esc(q.t)).join('\n') + (g.note ? (g.qs.length ? '\n' : '') + '<b>Whole chapter</b>' + esc(g.note) : '') + (withOpen ? '<div class="chips"><button class="chip lc" data-go="' + g.x.day + '">Open ' + esc(title(g.x)) + '</button></div>' : '') + '</li>').join('') + '</ul>';
+  if (!groups.length) return '<p class="saved">No notes yet. Tap the bubble beside a verse to write a question, or the highlighter to colour a verse.</p>';
+  return '<ul class="qlist">' + groups.map(g => '<li><span class="ch">' + esc(title(g.x)) + ' \u00b7 ' + esc(shortDate(g.x.day)) + '</span>' + g.qs.map(q => '<b>v' + q.v + '</b>' + esc(q.t)).join('\n') + (g.note ? (g.qs.length ? '\n' : '') + '<b>Whole chapter</b>' + esc(g.note) : '') + (g.hls.length ? ((g.qs.length || g.note) ? '\n' : '') + g.hls.map(h => '<b>v' + h.v + '</b><span class="mk c-' + h.c + '">' + esc(h.t) + '</span>').join('\n') : '') + (withOpen ? '<div class="chips"><button class="chip lc" data-go="' + g.x.day + '">Open ' + esc(title(g.x)) + '</button></div>' : '') + '</li>').join('') + '</ul>';
 }
 function notesText() {
-  return noteGroups().map(g => title(g.x) + '\n' + g.qs.map(q => 'v' + q.v + ': ' + q.t).join('\n') + (g.note ? (g.qs.length ? '\n' : '') + 'Whole chapter: ' + g.note : '')).join('\n\n');
+  return noteGroups().map(g => title(g.x) + '\n' + g.qs.map(q => 'v' + q.v + ': ' + q.t).join('\n') + (g.note ? (g.qs.length ? '\n' : '') + 'Whole chapter: ' + g.note : '') + (g.hls.length ? ((g.qs.length || g.note) ? '\n' : '') + g.hls.map(h => 'v' + h.v + ' (highlighted): ' + h.t).join('\n') : '')).join('\n\n');
 }
 
 /* ---------- today card and calendar ---------- */
@@ -422,14 +439,21 @@ function buildVerses() {
   });
 }
 function vblock(ch, v, html) {
-  const k = ch + ':' + v, q = qOf(k);
-  let s = '<div class="vs" id="vs-' + ch + '-' + v + '"><div class="vrow"><p class="vt"><sup class="v">' + v + '</sup>' + html + '</p>' +
-    '<button class="qb' + (q ? ' on' : '') + '" data-q="' + k + '" aria-label="' + (q ? 'Edit your thought' : 'Add a question or thought') + ' on verse ' + v + '">' + BUBBLE + '</button></div>';
+  const k = ch + ':' + v, q = qOf(k), hc = hlOf(k);
+  let s = '<div class="vs" id="vs-' + ch + '-' + v + '"><div class="vrow"><p class="vt"><sup class="v">' + v + '</sup>' + (hc ? '<span class="mk c-' + hc + '">' + html + '</span>' : html) + '</p><div class="vbtns">' +
+    '<button class="qb' + (q ? ' on' : '') + '" data-q="' + k + '" aria-label="' + (q ? 'Edit your thought' : 'Add a question or thought') + ' on verse ' + v + '">' + BUBBLE + '</button>' +
+    '<button class="qb hb' + (hc ? ' on' : '') + '" data-hl="' + k + '" aria-expanded="' + (palette === k) + '" aria-label="Highlight verse ' + v + '">' + PEN + (hc ? '<i class="dot c-' + hc + '"></i>' : '') + '</button></div></div>';
+  if (palette === k) s += '<div class="pal" role="group" aria-label="Highlight colour for verse ' + v + '"><span>Highlight verse ' + v + '</span>' + HL.map(c => '<button class="sw2 c-' + c.id + (hc === c.id ? ' on' : '') + '" data-hc="' + c.id + '" data-k="' + k + '" aria-label="' + c.name + '" aria-pressed="' + (hc === c.id) + '"></button>').join('') + (hc ? '<button class="btn ghost sm" data-hc="none" data-k="' + k + '" style="color:var(--ink);border-color:var(--line)">Remove</button>' : '') + '</div>';
   if (editing === k) {
     const raw = P() && P().q[k] ? P().q[k].t : '';
     s += '<div class="qedit"><textarea id="qta" data-k="' + k + '" placeholder="A question or thought for discussion on verse ' + v + '…">' + esc(raw) + '</textarea><div class="row"><button class="btn plum sm" data-qdone="' + k + '">Save</button><span class="saved" id="qSaved"></span></div></div>';
   } else if (q) s += '<button class="qcard" data-q="' + k + '"><span class="ql">Verse ' + v + (justSaved === k ? (saveOk ? ' \u00b7 Saved on this phone \u2713' : ' \u00b7 Not saved: this browser is blocking storage') : '') + '</span>' + esc(q) + '</button>';
   return s + '</div>';
+}
+function plainVerse(h) { const d = document.createElement('div'); d.innerHTML = h.replace(/<br>/g, ' '); return d.textContent; }
+function chapterHls(p) {
+  if (!P() || !VERSES) return [];
+  return (VERSES[p.ch] || []).filter(x => !p.to || x.v <= p.to).map(x => ({ v: x.v, c: hlOf(p.ch + ':' + x.v), t: plainVerse(x.h) })).filter(x => x.c);
 }
 function chapterQs(p) {
   const pp = P(); if (!pp || !VERSES) return [];
@@ -476,7 +500,7 @@ function renderReading() {
   }
   h += '<div class="tools"><div class="sz row"><button data-fs="-1" aria-label="Smaller text">A−</button><button data-fs="1" aria-label="Larger text">A+</button></div>' +
     '<div>Other versions:' + VERSIONS.map(v => '<a href="' + gwLink(p, v) + '" target="_blank" rel="noopener">' + v + '</a>').join('') + '</div></div>';
-  h += '<p class="hint">Tap ' + BUBBLE + ' beside a verse to add a question or thought, then tap Save. Find them all later under My notes.</p>';
+  h += '<p class="hint">Beside each verse, tap ' + BUBBLE + ' to write a question (then Save), or ' + PEN + ' to highlight it. Find them all later under My notes.</p>';
   h += textHTML(p);
   const r = isRead(sel);
   h += '<div class="finish"><button class="btn ' + (r ? 'done' : 'plum') + '" data-tog="' + sel + '">' + (r ? 'Read ✓ · tap to undo' : 'Mark ' + esc(title(p)) + ' as read') + '</button>' +
@@ -493,6 +517,7 @@ function refreshVerse(k) {
 }
 function openThought(k) {
   if (!P()) { askName(); return; }
+  if (palette) { const pk = palette; palette = null; refreshVerse(pk); }
   const prev = editing; editing = k;
   if (prev && prev !== k) refreshVerse(prev);
   refreshVerse(k);
@@ -526,6 +551,19 @@ document.addEventListener('click', e => {
   if (b.dataset.go) go(+b.dataset.go, true);
   else if (b.dataset.tog) toggleRead(+b.dataset.tog);
   else if (b.dataset.q) openThought(b.dataset.q);
+  else if (b.dataset.hl) {
+    const k = b.dataset.hl, prev = palette;
+    if (editing) { const ek = editing, ta = $('qta'); if (P() && ta) P().q[ek] = { t: ta.value, at: now() }; save(); editing = null; refreshVerse(ek); }
+    palette = palette === k ? null : k;
+    if (prev && prev !== k) refreshVerse(prev);
+    refreshVerse(k);
+  }
+  else if (b.dataset.hc) {
+    const k = b.dataset.k, pp = P(); if (!pp) return;
+    pp.hl = pp.hl || {};
+    pp.hl[k] = { c: b.dataset.hc === 'none' ? '' : b.dataset.hc, at: now() };
+    save(); palette = null; refreshVerse(k); renderHead();
+  }
   else if (b.dataset.qdone) {
     const k = b.dataset.qdone, ta = $('qta');
     if (P() && ta) P().q[k] = { t: ta.value, at: now() };
