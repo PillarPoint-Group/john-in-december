@@ -6,21 +6,22 @@
 <meta name="apple-mobile-web-app-title" content="John">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#cdbaeb">
+<meta name="theme-color" content="#013230">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
 <title>John in December</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700;800&family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Figtree:wght@500;600;700;800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday devotional: calm, warm, uncluttered
-   IDEA an Advent calendar in the church's lilac, with a cross that fills like water chapter by chapter
-   PICTURE the 25-door calendar plus each reader's cross, water rising to the star on Christmas Day
-   COLOUR lilac band, white page, deep plum for read, candle gold for today and the star, Gaudete rose for missed
-   TYPE Literata for titles and scripture, Figtree for controls
-   LAYOUT laptop: today | calendar | cross; 720px: today + cross, calendar below; phone: today, calendar, cross, reading */
-:root{color-scheme:light dark;--bg:light-dark(#fdfbff,#141019);--ink:light-dark(#24173a,#efe9f8);--muted:light-dark(#685a7e,#b8abcc);--line:light-dark(#e6dcf3,#30273f);--soft:light-dark(#f4eefb,#1e1828);--lilac:light-dark(#cdbaeb,#2b2140);--lilac2:light-dark(#bea7e4,#382b52);--bink:light-dark(#22123a,#f2ecfb);--plum:light-dark(#5a378f,#cdb6f3);--onplum:light-dark(#ffffff,#1b1228);--gold:light-dark(#b97c06,#f2b83f);--star:#f0b232;--rose:light-dark(#a8325d,#f096b6);--door:light-dark(rgba(255,255,255,.62),rgba(242,236,251,.1));--doorf:light-dark(rgba(255,255,255,.32),rgba(242,236,251,.05));--empty:light-dark(#f1eafa,#3a2e52)}
+/* VOICE reverent and quiet: Advent, preparing for the birth of Christ
+   IDEA a church Advent calendar: deep teal and cream, lilac as the liturgical accent, gold kept for the star
+   PICTURE the 25-door calendar and a cross that fills like water, finishing in the Christmas star
+   COLOUR deep teal #013230 leads, cream #f3ebdd second, lilac accents, a touch of gold for the star
+   TYPE Cormorant Garamond for titles, Literata for scripture, Figtree for controls
+   LAYOUT laptop: today | calendar | cross on teal, reading on cream below; phone: today, calendar, cross, reading */
+:root{color-scheme:light dark;--bg:light-dark(#f3ebdd,#011c1b);--ink:light-dark(#013230,#f3ebdd);--muted:light-dark(#4b625f,#b7c2bc);--line:light-dark(#dccfb8,#173f3c);--soft:light-dark(#ebe1cf,#062a28);--lilac:#013230;--lilac2:#0a3d3a;--bink:#f3ebdd;--plum:light-dark(#674c8f,#c8b6e2);--onplum:light-dark(#f3ebdd,#013230);--pri:light-dark(#013230,#c8b6e2);--onpri:light-dark(#f3ebdd,#013230);--gold:#d4ae62;--star:#d9b464;--rose:light-dark(#674c8f,#c8b6e2);--door:rgba(243,235,221,.09);--doorf:rgba(243,235,221,.035);--empty:#174341}
+.top{--plum:#c8b6e2;--onplum:#013230;--pri:#c8b6e2;--onpri:#013230;--rose:#c8b6e2}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -28,7 +29,7 @@ html{-webkit-text-size-adjust:100%;scroll-padding-top:12px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,sans-serif;overflow-x:clip}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
 .band{padding-block:clamp(22px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .top{background:var(--lilac);color:var(--bink)}
 .wrap{max-width:1200px;margin:0 auto}
@@ -39,21 +40,21 @@ button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{
 .g-totem{grid-area:totem}
 @media (min-width:640px){.hero{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"hd hd" "today totem" "cal cal"}}
 @media (min-width:1040px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) auto;grid-template-areas:"hd hd hd" "today cal totem"}}
-h1{font:700 clamp(28px,4vw,40px)/1.05 Literata,Georgia,serif;letter-spacing:-.02em;margin:0 0 4px}
+h1{font:600 clamp(32px,4.4vw,46px)/1.05 'Cormorant Garamond',Georgia,serif;letter-spacing:-.01em;margin:0 0 4px}
 .sub{margin:0;color:color-mix(in srgb,var(--bink) 72%,transparent)}
 .who{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--bink) 35%,transparent);background:var(--door);font-weight:600;color:var(--bink)}
 .who b{font-weight:800}
 .panel{flex:1 1 100%;background:var(--door);border-radius:16px;padding:16px;display:grid;gap:12px}
 .panel[hidden]{display:none}
 .panel p{margin:0}
-.today{background:var(--lilac2);border-radius:18px;padding:clamp(18px,3vw,26px);flex:1}
+.today{background:var(--lilac2);border:1px solid rgba(243,235,221,.1);border-radius:18px;padding:clamp(18px,3vw,26px);flex:1}
 .when{font-weight:700;color:var(--plum);margin:0}
-.big{font:700 clamp(44px,8vw,72px)/1 Literata,Georgia,serif;letter-spacing:-.02em;margin:8px 0 10px}
-.big.s{font-size:clamp(34px,6vw,48px)}
+.big{font:600 clamp(50px,9vw,80px)/1 'Cormorant Garamond',Georgia,serif;letter-spacing:-.01em;margin:8px 0 10px}
+.big.s{font-size:clamp(38px,6.5vw,54px)}
 .sum{margin:0 0 18px;font-size:17px;max-width:36ch}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .btn{min-height:44px;padding:10px 18px;border-radius:999px;border:0;font-weight:700;display:inline-flex;align-items:center;gap:8px}
-.btn.plum{background:var(--plum);color:var(--onplum)}
+.btn.plum{background:var(--pri);color:var(--onpri)}
 .btn.ghost{background:transparent;border:1.5px solid color-mix(in srgb,var(--bink) 40%,transparent);color:var(--bink)}
 .btn.done{background:transparent;border:1.5px solid var(--plum);color:var(--plum)}
 .btn.sm{min-height:40px;padding:6px 14px;font-size:15px}
@@ -65,15 +66,16 @@ h1{font:700 clamp(28px,4vw,40px)/1.05 Literata,Georgia,serif;letter-spacing:-.02
 .chip.me{background:var(--plum);border-color:var(--plum);color:var(--onplum)}
 .cal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(6px,1vw,10px)}
 .door{position:relative;aspect-ratio:1/.8;border:0;border-radius:12px;background:var(--door);color:var(--bink);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:7px 9px;text-align:left;transition:background .25s}
-.door .d{font:700 clamp(19px,2.4vw,26px)/1 Literata,Georgia,serif}
+.door .d{font:700 clamp(22px,2.6vw,30px)/1 'Cormorant Garamond',Georgia,serif}
 .door .c{font-size:13px;opacity:.8;white-space:nowrap}
 .door svg{position:absolute;top:6px;right:6px;width:19px;height:19px}
 .door.future{background:var(--doorf);color:color-mix(in srgb,var(--bink) 62%,transparent)}
-.door.spare{background:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bink) 32%,transparent)}
+.door.spare{background:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bink) 28%,transparent)}
 .door.xmas{box-shadow:inset 0 0 0 2px var(--gold)}
+.door.xmas:not(.read) svg{color:var(--gold)}
 .door.missed{box-shadow:inset 0 0 0 2px var(--rose)}
 .door.read{background:var(--plum);color:var(--onplum);box-shadow:none}
-.door.today::after{content:"";position:absolute;inset:-4px;border-radius:15px;border:2.5px solid var(--gold);animation:glow 2.6s ease-in-out infinite}
+.door.today::after{content:"";position:absolute;inset:-4px;border-radius:15px;border:2px solid var(--bink);animation:glow 2.6s ease-in-out infinite}
 .door.sel .d{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 @keyframes glow{50%{opacity:.3}}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:14px;font-size:13px;color:color-mix(in srgb,var(--bink) 78%,transparent)}
@@ -90,11 +92,11 @@ h1{font:700 clamp(28px,4vw,40px)/1.05 Literata,Georgia,serif;letter-spacing:-.02
 .xshape{fill:var(--empty);stroke:color-mix(in srgb,var(--bink) 30%,transparent);stroke-width:1.5;stroke-linejoin:round}
 .xstar{fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:round}
 .xstar.full{fill:var(--star);stroke:var(--star)}
-.xbase{fill:color-mix(in srgb,var(--bink) 18%,transparent)}
+.xbase{fill:color-mix(in srgb,var(--bink) 14%,transparent)}
 .gl1{stop-color:var(--star);stop-opacity:.55}
 .gl2{stop-color:var(--star);stop-opacity:0}
 .ws1{stop-color:color-mix(in srgb,var(--plum) 68%,#ffffff)}
-.ws2{stop-color:var(--plum)}
+.ws2{stop-color:color-mix(in srgb,var(--plum) 82%,#013230)}
 .wave{animation:wave 3.2s linear infinite}
 @keyframes wave{to{transform:translateX(-40px)}}
 @media (prefers-reduced-motion:reduce){.wave{animation:none}.door.today::after{animation:none}.door{transition:none}}
@@ -102,8 +104,8 @@ h1{font:700 clamp(28px,4vw,40px)/1.05 Literata,Georgia,serif;letter-spacing:-.02
 .nav{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding-bottom:12px}
 .nav button{min-height:44px;min-width:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);font-weight:600}
 .nav button:disabled{opacity:.35;cursor:default}
-h2{font:700 clamp(32px,5vw,44px)/1.05 Literata,Georgia,serif;letter-spacing:-.02em;margin:22px 0 6px}
-h3{font:700 22px/1.2 Literata,Georgia,serif;margin:0 0 4px}
+h2{font:600 clamp(38px,5.5vw,50px)/1.05 'Cormorant Garamond',Georgia,serif;letter-spacing:-.01em;margin:22px 0 6px}
+h3{font:600 26px/1.2 'Cormorant Garamond',Georgia,serif;margin:0 0 4px}
 .rsum{color:var(--muted);margin:0 0 16px;font-size:17px}
 .tools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px;font-size:15px;color:var(--muted)}
 .tools a{color:var(--plum);font-weight:700;margin-left:8px;white-space:nowrap}
@@ -138,13 +140,14 @@ footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px}
 footer p{max-width:720px;margin:0 auto 6px}
 @media (min-width:640px) and (max-width:1039px){.door{aspect-ratio:1/.6}}
 @media (max-width:420px){.door.spare .c{display:none}.door{padding:6px 7px}.door svg{width:15px;height:15px;top:5px;right:5px}}
+h1,h2,h3,.big,.door .d{font-variant-numeric:lining-nums;font-feature-settings:"lnum" 1}
 </style>
 </head>
 <body>
 <section class="top band">
   <div class="wrap hero">
     <div class="hd">
-      <div><h1>John in December</h1><p class="sub">One chapter a day, 1 to 25 December</p></div>
+      <div><h1>John in December</h1><p class="sub">Advent · one chapter a day, 1 to 25 December</p></div>
       <button class="who" id="notesBtn">My notes</button>
     </div>
     <div class="g-today"><div class="today" id="today" aria-live="polite"></div></div>
@@ -152,9 +155,9 @@ footer p{max-width:720px;margin:0 auto 6px}
       <div class="cal" id="cal" role="list" aria-label="Reading calendar"></div>
       <div class="legend">
         <span><i class="sw" style="background:var(--plum)"></i>Read</span>
-        <span><i class="sw" style="box-shadow:inset 0 0 0 2px var(--gold)"></i>Today</span>
+        <span><i class="sw" style="box-shadow:inset 0 0 0 2px var(--bink)"></i>Today</span>
         <span><i class="sw" style="box-shadow:inset 0 0 0 2px var(--rose)"></i>Missed</span>
-        <span><i class="sw" style="box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bink) 35%,transparent)"></i>22 to 24: catch-up days</span>
+        <span><i class="sw" style="box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bink) 30%,transparent)"></i>22 to 24: catch-up days</span>
       </div>
     </div>
     <div class="g-totem" id="totem"></div>
