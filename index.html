@@ -803,7 +803,7 @@ window.addEventListener('pagehide', () => { save(); });
 const clock = setInterval(tick, 60000);
 
 /* ---------- daily notes: a short reflection each day, with a small moment on screen ---------- */
-const LIVE_NOTES = [2];
+const LIVE_NOTES = Array.from({ length: 24 }, (_, i) => i + 2);
 const NOTES = [
   { d: 2, a: 1, m: 'dove', t: 'The Spirit didn’t just pass over Jesus; “it remained on him.” Give God room to stay in your day, not just visit.', p: 'Come, Holy Spirit, and remain with me today. Amen.', y: 'God’s Spirit rests on me.' },
   { d: 3, a: 2, m: 'jars', t: 'Mary’s advice still holds: “Whatever he says to you, do it.”', p: 'Mother Mary, help me do whatever your Son asks of me today.', y: 'Jesus can turn ordinary into abundant.' },
